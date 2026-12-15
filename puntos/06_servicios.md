@@ -40,3 +40,14 @@ ports:
 ```
 
 De este modo, `selector` decide **qué Pods** reciben el tráfico (`app: mariadb`) y `targetPort` decide **a qué puerto de esos Pods** se reenvía (`db-port` → `3306`).
+
+### Creación y comprobación del Service `mariadb`
+
+Aplicamos el manifiesto del servicio y comprobamos con `kubectl get all` que se ha creado `service/mariadb` de tipo `ClusterIP` con su IP interna (`10.110.210.23`) exponiendo el puerto `3306/TCP`:
+
+```bash
+kubectl apply -f "mariadb-srv (1).yaml"
+kubectl get all
+```
+
+![Creación y comprobación del Service ClusterIP de MariaDB](../img/6.3.png)
