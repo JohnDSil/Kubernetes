@@ -182,6 +182,102 @@ kubectl port-forward deployment.apps/mediawiki 8090:80
 
 ![Rollback a la revisión 1 y comprobación con port-forward](../img/5.15.png)
 
+## 5.3 Despliegue multicapa: Guestbook y Redis
+
+En este ejercicio desplegamos una aplicación compuesta por dos capas mediante dos Deployments independientes: un *frontend* web (**Guestbook**) con 3 réplicas y un *backend* de almacenamiento en memoria (**Redis**) con 1 réplica.
+
+### Despliegue del frontend (`guestbook-deployment.yaml`)
+
+Manifiesto [guestbook-deployment.yaml](../ficheros/guestbook-deployment.yaml):
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guestbook
+  labels:
+    app: guestbook
+    tier: frontend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: guestbook
+      tier: frontend
+  template:
+    metadata:
+      labels:
+        app: guestbook
+        tier: frontend
+    spec:
+      containers:
+      - name: contenedor-guestbook
+        image: iesgn/guestbook
+        ports:
+          - name: http-server
+            containerPort: 5000
+```
+
+Aplicamos el manifiesto y comprobamos la creación del Deployment, su ReplicaSet y los 3 Pods:
+
+```bash
+kubectl apply -f guestbook-deployment.yaml
+kubectl get all
+```
+
+![Despliegue del Deployment guestbook y creación de las 3 réplicas](../img/5.16.png)
+
+### Despliegue del backend (`redis-deployment.yaml`)
+
+Manifiesto [redis-deployment.yaml](../ficheros/redis-deployment.yaml):
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  labels:
+    app: redis
+    tier: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+      tier: backend
+  template:
+    metadata:
+      labels:
+        app: redis
+        tier: backend
+    spec:
+      containers:
+        - name: contenedor-redis
+          image: redis
+          ports:
+            - name: redis-server
+              containerPort: 6379
+```
+
+Desplegamos Redis y verificamos con `kubectl get all` que tanto las 3 réplicas de `guestbook` como la réplica de `redis` se encuentran en estado `Running`:
+
+```bash
+kubectl apply -f redis-deployment.yaml
+kubectl get all
+```
+
+![Despliegue de redis y comprobación de guestbook y redis en estado Running](../img/5.17.png)
+
+### Acceso a Guestbook mediante `port-forward`
+
+Redirigimos el puerto local `8090` al puerto `5000` del Deployment `guestbook` para acceder a la aplicación:
+
+```bash
+kubectl port-forward deployment.apps/guestbook 8090:5000
+```
+
+![Redirección de puertos del Deployment guestbook en el puerto 8090](../img/5.18.png)
+
 ## Resumen de comandos
 
 | Comando | Descripción |
