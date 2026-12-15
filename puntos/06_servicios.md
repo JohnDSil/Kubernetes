@@ -1,6 +1,10 @@
 ## Introduccion
 
-Un **Service** (servicio) en Kubernetes es una abstracción de red que proporciona una **IP fija y un nombre DNS estable** para acceder a un conjunto de Pods seleccionados mediante etiquetas (*labels*). Como los Pods son efímeros y su IP cambia al reiniciarse o escalarse, el Service garantiza una comunicación fiable y **balancea el tráfico** automáticamente entre las réplicas disponibles, tanto dentro del clúster (`ClusterIP`) como hacia el exterior (`NodePort`, `LoadBalancer`).
+Un **Service** (servicio) en Kubernetes es una abstracción de red que proporciona una **IP fija y un nombre DNS estable** para acceder a un conjunto de Pods seleccionados mediante etiquetas (*labels*). Como los Pods son efímeros y su IP cambia al reiniciarse o escalarse, el Service cumple tres funciones principales:
+
+1. **Hacer de intermediario entre los distintos Deployments**, permitiendo que los servicios internos se comuniquen entre sí de forma estable.
+2. **Permitir acceder desde el exterior a un Deployment** (por ejemplo, mediante `NodePort` o `LoadBalancer`).
+3. **Balancear la carga automáticamente entre los distintos Pods** disponibles detrás del servicio.
 
 ### `ClusterIP` vs `NodePort`
 
