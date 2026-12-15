@@ -28,10 +28,10 @@ A continuación definimos su Service de tipo `ClusterIP` en `mariadb-srv (1).yam
 
 ![Definición del Service ClusterIP de MariaDB con targetPort](../img/6.2.png)
 
-### ¿Dónde está y a qué apunta `targetPort` en la captura?
+### Conceptos clave de la captura: `selector` y `targetPort`
 
-- En la captura, el campo `targetPort: db-port` se encuentra dentro de `spec.ports` (justo debajo de `port: 3306`).
-- En lugar de indicar directamente el número de puerto del contenedor, utiliza el **nombre del puerto (`db-port`)**, que apunta a la definición de puertos del contenedor en [mariadb-deployment.yaml](../ficheros/mariadb-deployment.yaml) (`spec.template.spec.containers[].ports`):
+- **`selector` (`app: mariadb`):** indica **a qué Pods debe enviar el tráfico el Service**. Busca todos los Pods del clúster cuyas etiquetas (*labels*) coincidan con las especificadas en `selector` (en este caso, los Pods creados por [mariadb-deployment.yaml](../ficheros/mariadb-deployment.yaml), que tienen `labels: app: mariadb` dentro de `spec.template.metadata.labels`). Si los Pods se recrean o escalan, el Service detecta automáticamente las nuevas instancias gracias a esa etiqueta.
+- **`targetPort` (`db-port`):** indica **en qué puerto del contenedor dentro del Pod** debe entregarse el tráfico que recibe el Service por su puerto `port: 3306`. En la captura, en lugar de usar directamente el número de puerto, hace referencia al **nombre del puerto (`db-port`)** definido en [mariadb-deployment.yaml](../ficheros/mariadb-deployment.yaml) (`spec.template.spec.containers[].ports`):
 
 ```yaml
 ports:
@@ -39,4 +39,4 @@ ports:
     containerPort: 3306
 ```
 
-De este modo, todo el tráfico que llega al puerto `3306` del Service `mariadb` se redirige al puerto nombrado `db-port` (`containerPort: 3306`) de los Pods seleccionados por `selector.app: mariadb`.
+De este modo, `selector` decide **qué Pods** reciben el tráfico (`app: mariadb`) y `targetPort` decide **a qué puerto de esos Pods** se reenvía (`db-port` → `3306`).
