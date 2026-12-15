@@ -7,3 +7,4 @@
 3. [Pods](puntos/03_pods.md)
 4. [ReplicaSets](puntos/04_replicasets.md)
 5. [Deployments](puntos/05_deployments.md)
+6. [Servicios](puntos/06_servicios.md)
